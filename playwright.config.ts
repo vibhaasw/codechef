@@ -1,4 +1,4 @@
-import { defineConfig, devices } from "@playwright/test";
+import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -15,7 +15,7 @@ export default defineConfig({
   projects: [
     {
       name: "mobile-chromium",
-      use: { ...devices["Pixel 7"], viewport: { width: 360, height: 800 } },
+      use: { viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true },
     },
   ],
   webServer: {

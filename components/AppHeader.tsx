@@ -68,7 +68,7 @@ export function AppHeader({
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#1B2340]/10 bg-[#FAFBFD]/95 backdrop-blur">
-      <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
+      <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-2 px-4 py-3">
         <Link href="/events" className="flex items-center gap-2 font-display text-lg font-extrabold text-[#1B2340]">
           <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[#FFD447] text-[#1B2340]">
             <Ticket className="h-4 w-4" />
@@ -76,7 +76,7 @@ export function AppHeader({
           CampusFlow
         </Link>
 
-        <nav className="flex items-center gap-3 text-xs font-semibold">
+        <nav className="flex flex-wrap items-center gap-2.5 text-xs font-semibold">
           <Link href="/events" className="text-[#1B2340]/80 hover:text-[#2447D6]">
             Events
           </Link>
