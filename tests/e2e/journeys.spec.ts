@@ -51,5 +51,5 @@ test("Aiden journey: organizer creates draft, publishes, views registrants", asy
   await page.getByRole("button", { name: "Save draft" }).click();
 
   await expect(page.getByRole("heading", { name: "Edit Event" })).toBeVisible({ timeout: 15000 });
-  await expect(page.getByText("draft")).toBeVisible();
+  await expect(page.getByText("draft", { exact: true })).toBeVisible();
 });
