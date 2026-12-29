@@ -48,7 +48,9 @@ test("Aiden journey: organizer creates draft, publishes, views registrants", asy
   await page.getByRole("link", { name: "+ New event" }).click();
   const title = `Playwright Workshop ${Date.now()}`;
   await page.getByLabel(/Title/).fill(title);
-  await page.getByRole("button", { name: "Save draft" }).click();
+  const saveDraftBtn = page.getByRole("button", { name: "Save draft" });
+  await saveDraftBtn.scrollIntoViewIfNeeded();
+  await saveDraftBtn.click();
 
   await expect(page.getByRole("heading", { name: "Edit Event" })).toBeVisible({ timeout: 15000 });
   await expect(page.getByText("draft", { exact: true })).toBeVisible();
