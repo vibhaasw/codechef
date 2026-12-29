@@ -11,6 +11,7 @@ interface AppHeaderProps {
   userEmail?: string | null;
   regNo?: string | null;
   isOrganizer?: boolean;
+  isAdmin?: boolean;
   unreadNotifications?: number;
 }
 
@@ -18,6 +19,7 @@ export function AppHeader({
   userEmail,
   regNo,
   isOrganizer,
+  isAdmin,
   unreadNotifications = 0,
 }: AppHeaderProps) {
   const router = useRouter();
@@ -25,6 +27,20 @@ export function AppHeader({
   const [regInput, setRegInput] = useState("");
   const [regError, setRegError] = useState<string | null>(null);
   const [savingReg, setSavingReg] = useState(false);
+  const [switchingRole, setSwitchingRole] = useState(false);
+
+  async function switchDemoRole() {
+    setSwitchingRole(true);
+    const supabase = createClient();
+    const isCurrentlyStudent = userEmail === "demo.student@vitstudent.ac.in";
+    const email = isCurrentlyStudent
+      ? "demo.organizer@vitstudent.ac.in"
+      : "demo.student@vitstudent.ac.in";
+    const password = isCurrentlyStudent ? "DemoOrganizer@123" : "DemoStudent@123";
+    await supabase.auth.signInWithPassword({ email, password });
+    setSwitchingRole(false);
+    router.refresh();
+  }
 
   async function signOut() {
     const supabase = createClient();
@@ -82,6 +98,27 @@ export function AppHeader({
             <Link href="/organizer" className="text-[#2447D6] hover:underline">
               Organizer
             </Link>
+          )}
+          {isAdmin && (
+            <Link href="/admin" className="text-[#17795A] hover:underline">
+              Admin
+            </Link>
+          )}
+          {(userEmail === "demo.student@vitstudent.ac.in" ||
+            userEmail === "demo.organizer@vitstudent.ac.in") && (
+            <button
+              type="button"
+              onClick={switchDemoRole}
+              disabled={switchingRole}
+              title="Quickly switch between Demo Student and Demo Organizer/Admin"
+              className="rounded-md bg-[#FFD447]/60 px-2 py-1 text-[11px] font-bold text-[#1B2340] hover:bg-[#FFD447] disabled:opacity-50"
+            >
+              {switchingRole
+                ? "Switching…"
+                : userEmail === "demo.student@vitstudent.ac.in"
+                  ? "→ Admin/Org"
+                  : "→ Student"}
+            </button>
           )}
           {userEmail ? (
             <button

@@ -1,4 +1,5 @@
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { isAdminEmail } from "@/lib/admin";
 
 export async function getHeaderContext() {
   const supabase = await createServerSupabaseClient();
@@ -13,6 +14,7 @@ export async function getHeaderContext() {
       profile: null,
       chapters: [] as { id: string; name: string; slug: string }[],
       isOrganizer: false,
+      isAdmin: false,
       unreadNotifications: 0,
     };
   }
@@ -40,6 +42,7 @@ export async function getHeaderContext() {
     profile,
     chapters,
     isOrganizer: chapters.length > 0,
+    isAdmin: isAdminEmail(user.email),
     unreadNotifications: unreadCount ?? 0,
   };
 }

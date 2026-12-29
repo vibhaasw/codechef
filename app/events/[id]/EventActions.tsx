@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bookmark, CalendarPlus, AlertTriangle } from "lucide-react";
+import { Bookmark, CalendarPlus, AlertTriangle, Share2 } from "lucide-react";
 import { AuthPanel } from "@/components/AuthPanel";
 import { QrTicket } from "@/components/QrTicket";
 import type { EventQuestion, RegistrationRecord } from "@/lib/supabase/types";
@@ -41,6 +41,17 @@ export function EventActions({
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  async function copyShareLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard blocked in some contexts
+    }
+  }
 
   const now = Date.now();
   const regClosed = registrationClosesAt ? now >= new Date(registrationClosesAt).getTime() : false;
@@ -133,6 +144,15 @@ export function EventActions({
             Add to calendar (.ics)
           </a>
         )}
+
+        <button
+          type="button"
+          onClick={copyShareLink}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#1B2340]/20 bg-white px-3 py-2 text-xs font-semibold text-[#1B2340] hover:border-[#2447D6]"
+        >
+          <Share2 className="h-3.5 w-3.5" />
+          {copied ? "Link copied!" : "Share link"}
+        </button>
       </div>
 
       {/* Clash warning (S10) */}

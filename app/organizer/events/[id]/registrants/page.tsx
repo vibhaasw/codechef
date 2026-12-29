@@ -38,6 +38,7 @@ export default async function EventRegistrantsPage({
         userEmail={ctx.user.email}
         regNo={ctx.profile?.reg_no}
         isOrganizer={true}
+        isAdmin={ctx.isAdmin}
         unreadNotifications={ctx.unreadNotifications}
       />
 

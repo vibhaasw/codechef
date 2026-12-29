@@ -59,6 +59,7 @@ export default async function EventsPage({
         userEmail={ctx.user?.email}
         regNo={ctx.profile?.reg_no}
         isOrganizer={ctx.isOrganizer}
+        isAdmin={ctx.isAdmin}
         unreadNotifications={ctx.unreadNotifications}
       />
 

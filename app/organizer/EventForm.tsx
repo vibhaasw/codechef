@@ -149,6 +149,21 @@ export function EventForm({ chapters, initialEvent }: EventFormProps) {
     router.refresh();
   }
 
+  async function deleteDraft() {
+    if (!initialEvent || initialEvent.status !== "draft") return;
+    setBusy(true);
+    setError(null);
+    const res = await fetch(`/api/events/${initialEvent.id}`, { method: "DELETE" });
+    const json = await res.json().catch(() => null);
+    setBusy(false);
+    if (!res.ok) {
+      setError(json?.error?.message ?? "Could not delete draft");
+      return;
+    }
+    router.push("/organizer");
+    router.refresh();
+  }
+
   return (
     <form onSubmit={saveEvent} className="space-y-4 rounded-xl border border-[#1B2340]/15 bg-white p-4">
       {error && (
@@ -384,14 +399,24 @@ export function EventForm({ chapters, initialEvent }: EventFormProps) {
         </button>
 
         {initialEvent?.status === "draft" && (
-          <button
-            type="button"
-            onClick={publishEvent}
-            disabled={busy}
-            className="rounded-lg bg-[#2447D6] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1d3ab3] disabled:opacity-50"
-          >
-            Publish event
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={publishEvent}
+              disabled={busy}
+              className="rounded-lg bg-[#2447D6] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1d3ab3] disabled:opacity-50"
+            >
+              Publish event
+            </button>
+            <button
+              type="button"
+              onClick={deleteDraft}
+              disabled={busy}
+              className="rounded-lg border border-[#B93A32] px-4 py-2 text-xs font-semibold text-[#B93A32] hover:bg-[#B93A32]/10 disabled:opacity-50"
+            >
+              Delete draft
+            </button>
+          </>
         )}
 
         {initialEvent?.status === "published" && (
