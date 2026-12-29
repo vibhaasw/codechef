@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #1B2340;
+  --color-page: #FAFBFD;
+  --color-stub: #FFD447;
+  --color-action: #2447D6;
+  --color-open: #17795A;
+  --color-cancel: #B93A32;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background-color: #FAFBFD;
+  color: #1B2340;
+  font-family: var(--font-sans);
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+}
