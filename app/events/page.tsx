@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AppHeader } from "@/components/AppHeader";
 import { TicketStubCard, type TicketStubEvent } from "@/components/TicketStubCard";
 import { getHeaderContext } from "@/lib/session";
@@ -9,8 +10,10 @@ interface SearchParams {
   q?: string;
   chapter?: string;
   category?: string;
+  page?: string;
 }
 
+const PAGE_SIZE = 20;
 const GROUP_ORDER: DayGroup[] = ["Today", "Tomorrow", "This week", "Later"];
 
 export default async function EventsPage({
@@ -22,6 +25,9 @@ export default async function EventsPage({
   const q = params.q?.trim() ?? "";
   const chapter = params.chapter?.trim() ?? "";
   const category = params.category?.trim() ?? "";
+  const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
+  const from = (page - 1) * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
 
   const ctx = await getHeaderContext();
 
@@ -32,18 +38,29 @@ export default async function EventsPage({
 
   let query = ctx.supabase
     .from("events")
-    .select("*, chapter:chapters!inner(id, name, slug), seats_taken")
+    .select("*, chapter:chapters!inner(id, name, slug), seats_taken", { count: "exact" })
     .eq("status", "published")
     .gte("ends_at", new Date().toISOString())
     .order("starts_at", { ascending: true })
-    .limit(40);
+    .range(from, to);
 
   if (q) query = query.ilike("title", `%${q}%`);
   if (category) query = query.eq("category", category);
   if (chapter) query = query.eq("chapter.slug", chapter);
 
-  const { data: events } = await query;
+  const { data: events, count } = await query;
+  const totalPages = Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE));
   const list = (events ?? []) as unknown as TicketStubEvent[];
+
+  function pageHref(targetPage: number) {
+    const sp = new URLSearchParams();
+    if (q) sp.set("q", q);
+    if (chapter) sp.set("chapter", chapter);
+    if (category) sp.set("category", category);
+    if (targetPage > 1) sp.set("page", String(targetPage));
+    const qs = sp.toString();
+    return qs ? `/events?${qs}` : "/events";
+  }
 
   const grouped = new Map<DayGroup, TicketStubEvent[]>();
   for (const g of GROUP_ORDER) grouped.set(g, []);
@@ -155,6 +172,39 @@ export default async function EventsPage({
                 </section>
               );
             })}
+
+            {totalPages > 1 && (
+              <nav
+                aria-label="Events pagination"
+                className="flex items-center justify-between border-t border-[#1B2340]/10 pt-4 text-xs font-semibold"
+              >
+                {page > 1 ? (
+                  <Link
+                    href={pageHref(page - 1)}
+                    className="rounded-lg border border-[#1B2340]/20 bg-white px-3 py-1.5 text-[#1B2340] hover:border-[#2447D6]"
+                  >
+                    ← Previous
+                  </Link>
+                ) : (
+                  <span className="text-[#1B2340]/35">← Previous</span>
+                )}
+
+                <span className="text-[#1B2340]/70">
+                  Page {page} of {totalPages}
+                </span>
+
+                {page < totalPages ? (
+                  <Link
+                    href={pageHref(page + 1)}
+                    className="rounded-lg border border-[#1B2340]/20 bg-white px-3 py-1.5 text-[#1B2340] hover:border-[#2447D6]"
+                  >
+                    Next →
+                  </Link>
+                ) : (
+                  <span className="text-[#1B2340]/35">Next →</span>
+                )}
+              </nav>
+            )}
           </div>
         )}
       </main>

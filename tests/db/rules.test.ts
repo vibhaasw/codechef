@@ -5,11 +5,15 @@ dotenv.config();
 import { describe, it, expect, beforeAll } from "vitest";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const PUB_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
-const SECRET_KEY = process.env.SUPABASE_SECRET_KEY!;
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const PUB_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
+const SECRET_KEY = process.env.SUPABASE_SECRET_KEY ?? "";
 
-const hasSupabase = Boolean(SUPABASE_URL && PUB_KEY && SECRET_KEY);
+const hasSupabase =
+  Boolean(SUPABASE_URL && PUB_KEY && SECRET_KEY) &&
+  (await fetch(`${SUPABASE_URL}/rest/v1/`, { headers: { apikey: PUB_KEY } })
+    .then((r) => r.status < 500)
+    .catch(() => false));
 
 function adminClient() {
   return createClient(SUPABASE_URL, SECRET_KEY, {

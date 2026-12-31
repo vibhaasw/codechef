@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { QrCode } from "lucide-react";
+import { QrScanner } from "@/components/QrScanner";
 import type { EventQuestion } from "@/lib/supabase/types";
 
 interface RegistrantRow {
@@ -33,11 +35,24 @@ export function RegistrantsClient({
   const router = useRouter();
   const [rows, setRows] = useState(initialRegistrations);
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | "confirmed" | "waitlisted" | "checked_in" | "cancelled"
+  >("all");
+  const [scannerOpen, setScannerOpen] = useState(false);
   const [ticketInput, setTicketInput] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [message, setMessage] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
   const filtered = rows.filter((r) => {
+    if (statusFilter === "checked_in" && r.checked_in_at === null) return false;
+    if (
+      statusFilter !== "all" &&
+      statusFilter !== "checked_in" &&
+      r.status !== statusFilter
+    ) {
+      return false;
+    }
+
     const q = search.trim().toLowerCase();
     if (!q) return true;
     return (
@@ -51,7 +66,7 @@ export function RegistrantsClient({
   const waitlistCount = rows.filter((r) => r.status === "waitlisted").length;
   const checkedInCount = rows.filter((r) => r.checked_in_at !== null).length;
 
-  async function checkInTicket(ticketCode: string, rowId?: string) {
+  const checkInTicket = useCallback(async (ticketCode: string, rowId?: string) => {
     setBusyId(rowId ?? "manual");
     setMessage(null);
     const res = await fetch(`/api/events/${eventId}/check-in`, {
@@ -76,9 +91,10 @@ export function RegistrantsClient({
       )
     );
     setTicketInput("");
+    setScannerOpen(false);
     setMessage({ kind: "ok", text: "Checked in successfully." });
     router.refresh();
-  }
+  }, [eventId, router]);
 
   return (
     <div className="space-y-4">
@@ -98,13 +114,13 @@ export function RegistrantsClient({
         </div>
       </div>
 
-      {/* Ticket Code Check-in (O7) */}
+      {/* Ticket Code & Camera QR Check-in (O7) */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           if (ticketInput.trim()) checkInTicket(ticketInput);
         }}
-        className="flex gap-2 rounded-xl border border-[#1B2340]/15 bg-white p-3"
+        className="flex flex-wrap gap-2 rounded-xl border border-[#1B2340]/15 bg-white p-3"
       >
         <label htmlFor="ticket-code-input" className="sr-only">
           Ticket code
@@ -115,7 +131,7 @@ export function RegistrantsClient({
           value={ticketInput}
           onChange={(e) => setTicketInput(e.target.value)}
           placeholder="Paste QR ticket UUID to check in…"
-          className="flex-1 rounded-lg border border-[#1B2340]/20 px-3 py-2 text-xs font-mono"
+          className="min-w-0 flex-1 rounded-lg border border-[#1B2340]/20 px-3 py-2 text-xs font-mono"
         />
         <button
           type="submit"
@@ -124,7 +140,23 @@ export function RegistrantsClient({
         >
           Check in
         </button>
+        <button
+          type="button"
+          onClick={() => setScannerOpen((s) => !s)}
+          className="inline-flex items-center gap-1 rounded-lg border border-[#1B2340]/20 bg-[#FAFBFD] px-3 py-2 text-xs font-semibold text-[#1B2340] hover:border-[#2447D6]"
+        >
+          <QrCode className="h-3.5 w-3.5" />
+          {scannerOpen ? "Hide QR" : "Scan QR"}
+        </button>
       </form>
+
+      {scannerOpen && (
+        <QrScanner
+          onScan={(code) => checkInTicket(code)}
+          onError={(err) => setMessage({ kind: "err", text: err })}
+          onClose={() => setScannerOpen(false)}
+        />
+      )}
 
       {message && (
         <p
@@ -158,6 +190,32 @@ export function RegistrantsClient({
         >
           Export CSV
         </a>
+      </div>
+
+      {/* Status Filter Chips (O5) */}
+      <div className="flex flex-wrap gap-1.5 text-xs font-semibold">
+        {(
+          [
+            ["all", "All"],
+            ["confirmed", "Confirmed"],
+            ["waitlisted", "Waitlisted"],
+            ["checked_in", "Checked in"],
+            ["cancelled", "Cancelled"],
+          ] as const
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setStatusFilter(key)}
+            className={`rounded-full px-3 py-1 transition ${
+              statusFilter === key
+                ? "bg-[#1B2340] text-white"
+                : "border border-[#1B2340]/15 bg-white text-[#1B2340]/75 hover:border-[#2447D6]"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       {/* Registrant cards */}

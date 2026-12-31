@@ -216,6 +216,42 @@ registry.registerPath({
   responses: { 200: okJson, 401: errJson, 422: errJson },
 });
 
+registry.registerPath({
+  method: "get",
+  path: "/api/admin/overview",
+  tags: ["Admin"],
+  summary: "Get chapters, profiles, memberships, and all events",
+  security: [{ [bearerAuth.name]: [] }],
+  responses: { 200: okJson, 401: errJson, 403: errJson },
+});
+
+registry.registerPath({
+  method: "post",
+  path: "/api/admin/chapters",
+  tags: ["Admin"],
+  summary: "Create a verified campus chapter",
+  security: [{ [bearerAuth.name]: [] }],
+  responses: { 201: okJson, 401: errJson, 403: errJson, 409: errJson, 422: errJson },
+});
+
+registry.registerPath({
+  method: "post",
+  path: "/api/admin/members",
+  tags: ["Admin"],
+  summary: "Assign a user as organizer of a chapter",
+  security: [{ [bearerAuth.name]: [] }],
+  responses: { 201: okJson, 401: errJson, 403: errJson, 422: errJson },
+});
+
+registry.registerPath({
+  method: "delete",
+  path: "/api/admin/members",
+  tags: ["Admin"],
+  summary: "Remove a user's organizer membership from a chapter",
+  security: [{ [bearerAuth.name]: [] }],
+  responses: { 200: okJson, 401: errJson, 403: errJson, 422: errJson },
+});
+
 export function getOpenApiSpec() {
   const generator = new OpenApiGeneratorV31(registry.definitions);
   return generator.generateDocument({
